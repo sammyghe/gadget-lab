@@ -1,0 +1,2 @@
+# Linux: also needs `sudo apt install bluez libbluetooth-dev`
+pybluez2
