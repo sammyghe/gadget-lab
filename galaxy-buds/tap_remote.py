@@ -25,7 +25,6 @@ import subprocess
 import time
 import webbrowser
 
-from pynput import keyboard
 
 # ---- Edit me -------------------------------------------------------------
 # Each value is a Python function. A few examples to start from:
@@ -49,21 +48,12 @@ ACTIONS = {
 }
 # --------------------------------------------------------------------------
 
-KEYMAP = {
-    keyboard.Key.media_play_pause: "play_pause",
-    keyboard.Key.media_next: "next",
-    keyboard.Key.media_previous: "previous",
-}
-
 _last = {}
 
 
-def on_press(key):
-    name = KEYMAP.get(key)
-    if not name:
-        return
+def on_tap(name):
     now = time.time()
-    if now - _last.get(name, 0) < 0.3:  # ignore key-repeat bounce
+    if now - _last.get(name, 0) < 0.3:  # ignore double-fires
         return
     _last[name] = now
     print(f"{datetime.datetime.now():%H:%M:%S}  tap -> {name}")
@@ -76,6 +66,19 @@ def on_press(key):
 
 
 if __name__ == "__main__":
+    from pynput import keyboard
+
+    KEYMAP = {
+        keyboard.Key.media_play_pause: "play_pause",
+        keyboard.Key.media_next: "next",
+        keyboard.Key.media_previous: "previous",
+    }
+
+    def on_press(key):
+        name = KEYMAP.get(key)
+        if name:
+            on_tap(name)
+
     print("Listening for Buds taps... (Ctrl+C to quit)")
     with keyboard.Listener(on_press=on_press) as listener:
         listener.join()
